@@ -1,36 +1,94 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Email OTP Login App
 
-## Getting Started
+A Next.js application that implements email-based One-Time Password (OTP) authentication with session persistence.
 
-First, run the development server:
+## Features
 
+- ✅ Email input with validation
+- ✅ 6-digit OTP generation with 10-minute expiration
+- ✅ HMAC SHA256 hashing for secure OTP storage
+- ✅ Session management with 7-day httpOnly cookies
+- ✅ Protected routes with middleware
+- ✅ Sign out functionality
+- ✅ Development mode with visible OTP codes
+
+## Setup Instructions
+
+### 1. Install Dependencies
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### 2. Environment Variables
+Create a `.env.local` file in the root directory:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```env
+# Authentication secret (replace with strong random value in production)
+AUTH_SECRET=replace_with_strong_random_value_123456789
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+# SMTP Configuration (for email delivery - optional)
+# SMTP_HOST=smtp.ethereal.email
+# SMTP_PORT=587
+# SMTP_USER=your_user
+# SMTP_PASS=your_pass
+```
 
-## Learn More
+### 3. Run Development Server
+```bash
+npm run dev
+```
 
-To learn more about Next.js, take a look at the following resources:
+Open [http://localhost:3000](http://localhost:3000) to see the application.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## How Code Delivery Works
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+**Development Mode (Current Implementation):**
+- OTP codes are logged to the server console
+- A "Dev Only" banner displays the code on the frontend
+- No email service required for development
 
-## Deploy on Vercel
+**Production Mode:**
+- Uncomment SMTP variables in `.env.local`
+- Implement email delivery using Nodemailer or Resend
+- Remove the dev banner display
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## API Endpoints
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- `POST /api/auth/request-otp` - Generate and store OTP
+- `POST /api/auth/verify-otp` - Verify OTP and create session
+- `POST /api/auth/signout` - Clear session and sign out
+
+## Flow
+
+1. User enters email → OTP generated and displayed
+2. User enters 6-digit code → Session created, redirect to `/hello`
+3. Protected `/hello` page shows greeting and sign out button
+4. Session persists for 7 days with automatic redirects
+5. Sign out clears session and returns to home
+
+## Security Features
+
+- HMAC SHA256 hashing for OTP storage
+- httpOnly, Secure, SameSite cookies
+- 10-minute OTP expiration
+- Server-side session validation
+- Protected routes with middleware
+
+## Next Steps (If More Time)
+
+- [ ] Implement real email delivery with Nodemailer/Resend
+- [ ] Add 30-second resend cooldown
+- [ ] Add rate limiting per IP and email
+- [ ] Move to SQLite/PostgreSQL with Prisma
+- [ ] Add password reset functionality
+- [ ] Implement user registration
+- [ ] Add email verification
+- [ ] Add two-factor authentication
+
+## Tech Stack
+
+- Next.js 15 with App Router
+- TypeScript
+- Tailwind CSS
+- Node.js Crypto module for hashing
+- In-memory storage (development)
