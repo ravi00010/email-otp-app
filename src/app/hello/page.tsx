@@ -21,7 +21,7 @@ export default function HelloPage() {
         </h1>
         
         <div className="mb-8">
-          <p className="text-gray-600 text-lg">Welcome back! You're successfully signed in.</p>
+          <p className="text-gray-600 text-lg">Welcome back! You are successfully signed in.</p>
         </div>
         
         <button

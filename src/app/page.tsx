@@ -9,7 +9,7 @@ export default function HomePage() {
   const [devCode, setDevCode] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
-  // Handle email submit
+
   const handleEmailSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!email.includes("@")) {
@@ -26,10 +26,14 @@ export default function HomePage() {
       });
       const data = await res.json();
       if (!res.ok || !data.ok) throw new Error(data.error || "Failed");
-      if (data.devCode) setDevCode(data.devCode); // Dev-only banner
+      if (data.devCode) setDevCode(data.devCode); 
     setStep("otp");
-    } catch (err: any) {
-      alert(err.message || "Something went wrong");
+    }catch (err: unknown) {
+      if (err instanceof Error) {
+        alert(err.message);
+      } else {
+        alert("Something went wrong");
+      }
     } finally {
       setLoading(false);
     }
@@ -83,9 +87,14 @@ export default function HomePage() {
         window.location.replace(data.redirect || "/hello");
       }, 100);
       
-    } catch (err: any) {
-      console.error("[DEBUG] Error in OTP submit:", err);
-      alert(err.message || "Failed to verify code. Please try again.");
+    } catch (err: unknown) {
+      if (err instanceof Error) {
+        console.error("[DEBUG] Error in OTP submit:", err);
+        alert(err.message || "Failed to verify code. Please try again.");
+      } else {
+        console.error("[DEBUG] Unknown error:", err);
+        alert("Failed to verify code. Please try again.");
+      }
     } finally {
       setLoading(false);
     }
@@ -140,7 +149,7 @@ export default function HomePage() {
           <form onSubmit={handleOtpSubmit} className="space-y-6">
             <div className="text-center">
               <h1 className="text-3xl font-bold text-gray-800 mb-2">Verify Your Email</h1>
-              <p className="text-gray-600">We've sent a 6-digit code to {email}</p>
+              <p className="text-gray-600">We have sent a 6-digit code to {email}</p>
             </div>
 
             {}
